@@ -3,82 +3,315 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloudDeploy Hub — AWS Emulator &amp; Multi-Cloud Demo</title>
+  <title>AWS CloudDeploy Hub — IaaS · PaaS · SaaS &amp; Multi-Cloud Console</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo-badge">CD</div>
-      <div>
-        <h1>CloudDeploy Hub</h1>
-        <p class="subtitle">IaaS · PaaS · SaaS &amp; Multi-Cloud sobre <strong>AWS Emulator Oficial</strong></p>
+  <!-- BARRA SUPERIOR ESTILO AWS MANAGEMENT CONSOLE -->
+  <header class="aws-topbar">
+    <div class="aws-brand">
+      <div class="aws-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 32" width="40" height="28">
+          <text x="4" y="18" fill="#FFFFFF" font-family="Segoe UI, Arial" font-weight="800" font-size="16">aws</text>
+          <path d="M5 23 C16 29, 31 29, 41 22" fill="none" stroke="#FF9900" stroke-width="3" stroke-linecap="round"/>
+          <path d="M36 20 L42 21.8 L38.5 27" fill="none" stroke="#FF9900" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="aws-title-wrap">
+        <div class="aws-console-title">CloudDeploy Hub <span class="console-chip">Console</span></div>
+        <div class="aws-console-sub">IaaS · PaaS · SaaS &amp; Multi-Cloud sobre <strong>AWS Emulator Oficial</strong></div>
       </div>
     </div>
-    <div class="topbar-meta">
-      <span id="provider-pill" class="pill pill-aws">Cargando proveedor...</span>
-      <span class="pill pill-vpc">VPC 10.0.0.0/16</span>
-      <a href="/docs" target="_blank" class="btn btn-outline">Swagger API /docs</a>
+
+    <div class="aws-topbar-right">
+      <div class="status-chip" id="emulator-status-chip">
+        <span class="pulse-dot"></span>
+        <span id="provider-pill">aws-emulator :9297</span>
+      </div>
+      <div class="meta-chip">
+        <span class="meta-k">Región:</span> us-east-1 (N. Virginia)
+      </div>
+      <div class="meta-chip hide-sm">
+        <span class="meta-k">Org:</span> Javeriana-Root / Prod
+      </div>
+      <a href="/docs" target="_blank" class="btn btn-aws-ghost">Swagger API ↗</a>
+      <button class="btn btn-aws-orange" id="btn-seed-top">⚡ Cargar Demo Multi-Cloud</button>
     </div>
   </header>
 
-  <main class="container">
-    <section class="stats-grid" id="stats-grid">
-      <div class="stat-card">
-        <span class="stat-label">CloudProjects (DynamoDB)</span>
-        <strong class="stat-value" id="stat-projects">0</strong>
+  <!-- SUB-BARRA DE NAVEGACIÓN (TABS) -->
+  <nav class="aws-subnav">
+    <div class="aws-subnav-inner">
+      <button class="nav-tab active" data-tab="overview">
+        <span class="tab-ico">🗺️</span> Arquitectura &amp; Gráficas en Vivo
+      </button>
+      <button class="nav-tab" data-tab="projects">
+        <span class="tab-ico">📦</span> 1. CloudProjects (CRUD)
+        <span class="tab-count" id="tab-count-projects">0</span>
+      </button>
+      <button class="nav-tab" data-tab="deployments">
+        <span class="tab-ico">🚀</span> 2. DeploymentArtifacts (CRUD + S3/SQS)
+        <span class="tab-count" id="tab-count-deployments">0</span>
+      </button>
+      <button class="nav-tab" data-tab="inspector">
+        <span class="tab-ico">🔍</span> 3. Inspector AWS Emulator (S3 / SQS / VPC)
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- KPI CARDS CON COLORES DE SERVICIOS AWS -->
+    <section class="kpi-strip">
+      <div class="kpi-card kpi-ddb">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="kpi-service">Amazon DynamoDB</div>
+          <div class="kpi-value" id="stat-projects">0</div>
+          <div class="kpi-sub">CloudProjects (Entidad 1)</div>
+        </div>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">DeploymentArtifacts (DynamoDB)</span>
-        <strong class="stat-value" id="stat-deployments">0</strong>
+
+      <div class="kpi-card kpi-fargate">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="kpi-service">AWS Fargate / CodePipeline</div>
+          <div class="kpi-value" id="stat-deployments">0</div>
+          <div class="kpi-sub"><span id="stat-deployed-count">0</span> DEPLOYED en DynamoDB</div>
+        </div>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">Manifiestos en S3</span>
-        <strong class="stat-value" id="stat-s3">0</strong>
+
+      <div class="kpi-card kpi-s3">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 7l1.5 12a2 2 0 0 0 2 1.8h7a2 2 0 0 0 2-1.8L19 7"/><ellipse cx="12" cy="7" rx="7" ry="2.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="kpi-service">Amazon S3</div>
+          <div class="kpi-value" id="stat-s3">0</div>
+          <div class="kpi-sub">Manifiestos JSON en Bucket</div>
+        </div>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">Eventos Publicados (SQS)</span>
-        <strong class="stat-value" id="stat-sqs">0</strong>
+
+      <div class="kpi-card kpi-sqs">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10M15 9h2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="kpi-service">Amazon SQS</div>
+          <div class="kpi-value" id="stat-sqs">0</div>
+          <div class="kpi-sub">Eventos CI/CD Procesados</div>
+        </div>
       </div>
     </section>
 
-    <nav class="tabs">
-      <button class="tab active" data-tab="projects">1. CloudProjects (CRUD)</button>
-      <button class="tab" data-tab="deployments">2. DeploymentArtifacts (CRUD + S3/SQS)</button>
-      <button class="tab" data-tab="telemetry">3. Topología VPC &amp; AWS Emulator</button>
-    </nav>
+    <!-- ============================================================ -->
+    <!-- TAB 0: OVERVIEW VISUAL (DIAGRAMA VPC + PIPELINE + GRÁFICAS)  -->
+    <!-- ============================================================ -->
+    <section id="tab-overview" class="tab-panel active">
+      <!-- FLUJO ANIMADO CODEPIPELINE -> FARGATE -->
+      <div class="panel-card pipeline-banner">
+        <div class="panel-head">
+          <div>
+            <h2>Flujo en Vivo: AWS CodePipeline ➜ AWS Fargate (Emulado en Docker)</h2>
+            <p class="panel-desc">Cada vez que lanzas un despliegue, los contenedores procesan el artefacto en tiempo real pasando por S3, SQS y DynamoDB.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-aws-orange btn-sm" id="btn-quick-deploy">▶ Simular Nuevo Despliegue en Vivo</button>
+          </div>
+        </div>
+        <div class="pipeline-track" id="live-pipeline-track">
+          <div class="pipe-node done" id="stage-source">
+            <div class="pipe-badge">1. Source / API</div>
+            <div class="pipe-title">CloudDeploy API</div>
+            <div class="pipe-meta">POST /api/deployments</div>
+          </div>
+          <div class="pipe-connector">➜</div>
+          <div class="pipe-node done" id="stage-s3">
+            <div class="pipe-badge">2. Artifacts (S3)</div>
+            <div class="pipe-title">Amazon S3 Bucket</div>
+            <div class="pipe-meta" id="pipe-s3-meta">0 manifiestos JSON</div>
+          </div>
+          <div class="pipe-connector">➜</div>
+          <div class="pipe-node done" id="stage-sqs">
+            <div class="pipe-badge">3. Queue &amp; Build</div>
+            <div class="pipe-title">Amazon SQS + Worker</div>
+            <div class="pipe-meta" id="pipe-sqs-meta">Escuchando eventos...</div>
+          </div>
+          <div class="pipe-connector">➜</div>
+          <div class="pipe-node done" id="stage-fargate">
+            <div class="pipe-badge">4. Compute Target</div>
+            <div class="pipe-title">AWS Fargate / Multi-Cloud</div>
+            <div class="pipe-meta" id="pipe-fargate-meta">0 releases DEPLOYED</div>
+          </div>
+        </div>
+      </div>
 
-    <!-- TAB 1: CLOUD PROJECTS -->
-    <section id="tab-projects" class="tab-panel active">
+      <!-- DIAGRAMA INTERACTIVO DE LA VPC + GRÁFICAS -->
+      <div class="overview-grid">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Topología VPC en Vivo (<code>10.0.0.0/16</code> · Subnet Pública vs. Privada)</h2>
+              <p class="panel-desc">Aislamiento real en Docker Compose: solo el Gateway está en red pública; API, Worker y AWS Emulator viven en red interna aislada.</p>
+            </div>
+            <span class="aws-tag tag-green">TLS ca.pem Activo</span>
+          </div>
+
+          <!-- MAPA GRÁFICO DE ARQUITECTURA VPC -->
+          <div class="vpc-diagram">
+            <div class="vpc-external">
+              <div class="ext-node">
+                <div class="node-ico">🌐</div>
+                <strong>Evaluador / Browser</strong>
+                <span>HTTP :8080</span>
+              </div>
+              <div class="flow-arrow-h">━━▶</div>
+              <div class="igw-node">
+                <strong>IGW</strong>
+                <span>Internet Gateway</span>
+              </div>
+              <div class="flow-arrow-h">━━▶</div>
+            </div>
+
+            <div class="vpc-container">
+              <div class="vpc-label">☁️ Amazon VPC Simulada — CIDR 10.0.0.0/16 (us-east-1)</div>
+              <div class="subnets-row">
+                <!-- SUBNET PÚBLICA -->
+                <div class="subnet-zone zone-public">
+                  <div class="zone-header">
+                    <span>🔓 Subnet Pública</span>
+                    <code>10.0.1.0/24</code>
+                  </div>
+                  <div class="zone-route">Route Table: 0.0.0.0/0 ➜ Internet Gateway</div>
+                  <div class="service-box box-alb">
+                    <div class="sb-top"><strong>Nginx ALB + SaaS UI</strong><span class="dot-on"></span></div>
+                    <div class="sb-sub">clouddeploy-gateway-ui · :8080</div>
+                    <div class="sb-tag">Proxy /api/* &amp; /docs</div>
+                  </div>
+                  <div class="service-box box-nat">
+                    <div class="sb-top"><strong>NAT Gateway (Ref. AWS)</strong></div>
+                    <div class="sb-sub">Salida controlada para Subnet Privada</div>
+                  </div>
+                </div>
+
+                <!-- SUBNET PRIVADA -->
+                <div class="subnet-zone zone-private">
+                  <div class="zone-header">
+                    <span>🔒 Subnet Privada (internal: true)</span>
+                    <code>10.0.2.0/24</code>
+                  </div>
+                  <div class="zone-route">Sin IP pública · Sin acceso entrante desde Internet</div>
+
+                  <div class="private-grid">
+                    <div class="service-box box-api">
+                      <div class="sb-top"><strong>CloudDeploy API</strong><span class="dot-on"></span></div>
+                      <div class="sb-sub">FastAPI + boto3 · :8000</div>
+                      <div class="sb-tag">Ports &amp; Adapters (Multi-Cloud)</div>
+                    </div>
+                    <div class="service-box box-worker">
+                      <div class="sb-top"><strong>Pipeline Worker</strong><span class="dot-on"></span></div>
+                      <div class="sb-sub">Simulación Fargate / CodePipeline</div>
+                      <div class="sb-tag">Long-Polling SQS ➜ S3 ➜ DDB</div>
+                    </div>
+                  </div>
+
+                  <div class="emulator-cluster">
+                    <div class="emu-head">
+                      <span>⚡ AWS Emulator Oficial (<code>aws/aws-emulator</code> · HTTPS :9297 · SigV4)</span>
+                    </div>
+                    <div class="emu-services">
+                      <div class="emu-pill pill-ddb">
+                        <strong>DynamoDB</strong>
+                        <span id="vpc-ddb-count">2 tablas</span>
+                      </div>
+                      <div class="emu-pill pill-s3">
+                        <strong>Amazon S3</strong>
+                        <span id="vpc-s3-count">0 objetos</span>
+                      </div>
+                      <div class="emu-pill pill-sqs">
+                        <strong>Amazon SQS</strong>
+                        <span id="vpc-sqs-count">0 eventos</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DE GRÁFICAS VISUALES -->
+        <div class="charts-col">
+          <div class="panel-card">
+            <h2 style="margin-bottom:0.75rem;">Distribución Multi-Cloud (Proveedores)</h2>
+            <div id="chart-providers" class="bar-chart"></div>
+          </div>
+
+          <div class="panel-card">
+            <h2 style="margin-bottom:0.75rem;">Modelos de Servicio (IaaS · PaaS · SaaS)</h2>
+            <div class="donut-wrap">
+              <div id="chart-models-donut" class="donut-svg"></div>
+              <div id="chart-models-legend" class="donut-legend"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2 style="margin-bottom:0.65rem;">Responsabilidad Compartida (Resumen Visual)</h2>
+            <div class="mini-matrix">
+              <div class="mm-row"><span class="mm-lbl">IaaS</span><div class="mm-bar"><div class="mm-cli" style="width:65%">Cliente 65%</div><div class="mm-prov" style="width:35%">Cloud 35%</div></div></div>
+              <div class="mm-row"><span class="mm-lbl">PaaS</span><div class="mm-bar"><div class="mm-cli" style="width:32%">Cliente 32%</div><div class="mm-prov" style="width:68%">Cloud 68%</div></div></div>
+              <div class="mm-row"><span class="mm-lbl">SaaS</span><div class="mm-bar"><div class="mm-cli" style="width:15%">Datos</div><div class="mm-prov" style="width:85%">Proveedor 85%</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: CLOUD PROJECTS (CRUD ENTIDAD 1)                       -->
+    <!-- ============================================================ -->
+    <section id="tab-projects" class="tab-panel">
       <div class="split-layout">
-        <div class="card">
-          <h2 id="project-form-title">Nuevo CloudProject</h2>
+        <div class="panel-card">
+          <h2 id="project-form-title">Nuevo CloudProject (DynamoDB)</h2>
+          <p class="panel-desc" style="margin-bottom:1rem;">Entidad 1 · Modela servicio Cloud, proveedor y estrategia Multi-Cloud.</p>
           <form id="project-form">
             <input type="hidden" id="proj-id" />
             <div class="field">
               <label for="proj-name">Nombre del Proyecto</label>
-              <input id="proj-name" required placeholder="Ej: Plataforma Pagos Multi-Cloud" />
+              <input id="proj-name" required placeholder="Ej: Pasarela Pagos Multi-Cloud" />
             </div>
             <div class="field">
-              <label for="proj-desc">Descripción</label>
-              <textarea id="proj-desc" rows="2" required placeholder="Arquitectura de microservicios en contenedores..."></textarea>
+              <label for="proj-desc">Descripción Arquitectónica</label>
+              <textarea id="proj-desc" rows="2" required placeholder="Microservicios en AWS Fargate con réplica DR en GCP..."></textarea>
             </div>
             <div class="grid-2">
               <div class="field">
                 <label for="proj-model">Modelo de Servicio</label>
                 <select id="proj-model">
-                  <option value="PaaS">PaaS</option>
-                  <option value="IaaS">IaaS</option>
-                  <option value="SaaS">SaaS</option>
+                  <option value="PaaS">PaaS (Fargate / DynamoDB)</option>
+                  <option value="IaaS">IaaS (EC2 / VPC / OpenStack)</option>
+                  <option value="SaaS">SaaS (Plataforma Gestionada)</option>
                 </select>
               </div>
               <div class="field">
                 <label for="proj-cloud">Proveedor Principal</label>
                 <select id="proj-cloud">
                   <option value="AWS">AWS</option>
-                  <option value="Azure">Azure</option>
-                  <option value="GCP">GCP</option>
-                  <option value="OCI">OCI</option>
+                  <option value="Azure">Microsoft Azure</option>
+                  <option value="GCP">Google Cloud (GCP)</option>
+                  <option value="OCI">Oracle Cloud (OCI)</option>
                 </select>
               </div>
             </div>
@@ -109,27 +342,33 @@
               </div>
             </div>
             <div class="actions">
-              <button type="submit" class="btn btn-primary" id="proj-submit-btn">Crear Proyecto</button>
+              <button type="submit" class="btn btn-aws-orange" id="proj-submit-btn">+ Crear CloudProject</button>
               <button type="button" class="btn btn-secondary hidden" id="proj-cancel-btn">Cancelar edición</button>
             </div>
           </form>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2>Proyectos Registrados</h2>
-            <button class="btn btn-outline btn-sm" id="btn-seed-demo">Cargar datos demo</button>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Proyectos Registrados en Amazon DynamoDB</h2>
+              <p class="panel-desc">Tabla <code>CloudProjects</code> dentro de AWS Emulator.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-seed-demo">⚡ Cargar 4 Proyectos Demo</button>
           </div>
-          <div id="projects-list" class="entity-list"></div>
+          <div id="projects-list" class="cards-grid"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: DEPLOYMENT ARTIFACTS -->
+    <!-- ============================================================ -->
+    <!-- TAB 2: DEPLOYMENT ARTIFACTS (CRUD ENTIDAD 2 + S3 + SQS)      -->
+    <!-- ============================================================ -->
     <section id="tab-deployments" class="tab-panel">
       <div class="split-layout">
-        <div class="card">
-          <h2 id="dep-form-title">Nuevo Despliegue (S3 + SQS + Worker)</h2>
+        <div class="panel-card">
+          <h2 id="dep-form-title">Lanzar DeploymentArtifact</h2>
+          <p class="panel-desc" style="margin-bottom:1rem;">Entidad 2 · Sube manifiesto a <strong>S3</strong>, guarda en <strong>DynamoDB</strong> y dispara evento en <strong>SQS</strong>.</p>
           <form id="deployment-form">
             <input type="hidden" id="dep-id" />
             <div class="field">
@@ -138,11 +377,11 @@
             </div>
             <div class="grid-2">
               <div class="field">
-                <label for="dep-version">Versión / Tag</label>
+                <label for="dep-version">Versión / Release Tag</label>
                 <input id="dep-version" value="1.0.0" required />
               </div>
               <div class="field">
-                <label for="dep-env">Entorno</label>
+                <label for="dep-env">Entorno (Cuenta Org)</label>
                 <select id="dep-env">
                   <option value="prod">prod</option>
                   <option value="staging">staging</option>
@@ -155,14 +394,14 @@
               <div class="field">
                 <label for="dep-compute">Cómputo Destino</label>
                 <select id="dep-compute">
-                  <option value="AWS Fargate">AWS Fargate</option>
-                  <option value="Amazon EC2">Amazon EC2</option>
-                  <option value="AWS Lambda">AWS Lambda</option>
+                  <option value="AWS Fargate">AWS Fargate (Serverless)</option>
+                  <option value="Amazon EC2">Amazon EC2 (IaaS)</option>
+                  <option value="AWS Lambda">AWS Lambda (FaaS)</option>
                   <option value="Multi-Cloud Container">Multi-Cloud Container</option>
                 </select>
               </div>
               <div class="field">
-                <label for="dep-pipeline">Motor CI/CD</label>
+                <label for="dep-pipeline">Orquestador CI/CD</label>
                 <select id="dep-pipeline">
                   <option value="AWS CodePipeline">AWS CodePipeline</option>
                   <option value="GitHub Actions">GitHub Actions</option>
@@ -172,11 +411,11 @@
             </div>
             <div class="grid-2">
               <div class="field">
-                <label for="dep-replicas">Réplicas (Fargate Tasks)</label>
-                <input id="dep-replicas" type="number" min="1" max="20" value="2" />
+                <label for="dep-replicas">Réplicas (Multi-AZ)</label>
+                <input id="dep-replicas" type="number" min="1" max="20" value="3" />
               </div>
               <div class="field" id="dep-status-wrap" style="display:none;">
-                <label for="dep-status">Estado Manual</label>
+                <label for="dep-status">Estado (Update / Rollback)</label>
                 <select id="dep-status">
                   <option value="QUEUED">QUEUED</option>
                   <option value="BUILDING">BUILDING</option>
@@ -188,39 +427,55 @@
             </div>
             <div class="field">
               <label for="dep-notes">Notas del Release</label>
-              <input id="dep-notes" value="Despliegue automatizado con manifiesto en S3" />
+              <input id="dep-notes" value="Despliegue automatizado en Subnets Privadas Multi-AZ" />
             </div>
             <div class="actions">
-              <button type="submit" class="btn btn-primary" id="dep-submit-btn">Lanzar Despliegue</button>
+              <button type="submit" class="btn btn-aws-orange" id="dep-submit-btn">🚀 Lanzar Despliegue</button>
               <button type="button" class="btn btn-secondary hidden" id="dep-cancel-btn">Cancelar edición</button>
             </div>
           </form>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2>Historial de Despliegues</h2>
-            <button class="btn btn-outline btn-sm" id="btn-refresh-all">Actualizar estado</button>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Historial de Despliegues (Pipeline en Tiempo Real)</h2>
+              <p class="panel-desc">Observa la transición automática <code>QUEUED → BUILDING → DEPLOYED</code> ejecutada por el Worker SQS.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-refresh-all">↻ Actualizar</button>
           </div>
           <div id="deployments-list" class="entity-list"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: TELEMETRY & VPC -->
-    <section id="tab-telemetry" class="tab-panel">
-      <div class="split-layout">
-        <div class="card">
-          <h2>Topología VPC Simulada (Docker Compose)</h2>
-          <div id="vpc-view" class="vpc-box"></div>
-          <h3 style="margin-top:1.25rem;">Objetos en Amazon S3 (AWS Emulator)</h3>
-          <ul id="s3-list" class="mono-list"></ul>
+    <!-- ============================================================ -->
+    <!-- TAB 3: INSPECTOR AWS EMULATOR                                -->
+    <!-- ============================================================ -->
+    <section id="tab-inspector" class="tab-panel">
+      <div class="grid-2-eq">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>🪣 Amazon S3 — Bucket <code>clouddeploy-artifacts</code></h2>
+              <p class="panel-desc">Manifiestos JSON persistidos en el emulador oficial de AWS.</p>
+            </div>
+            <span class="aws-tag tag-green">Path-Style S3v4</span>
+          </div>
+          <ul id="s3-list" class="s3-explorer"></ul>
+
+          <h2 style="margin-top:1.25rem;margin-bottom:0.5rem;">⚡ Estado Crudo del AWS Emulator</h2>
+          <pre id="sqs-stats" class="code-dark"></pre>
         </div>
 
-        <div class="card">
-          <h2>Cola de Eventos Amazon SQS</h2>
-          <div id="sqs-stats" class="mono-box"></div>
-          <h3 style="margin-top:1rem;">Eventos Recientes Publicados</h3>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>📨 Amazon SQS — Cola <code>clouddeploy-events</code></h2>
+              <p class="panel-desc">Feed de eventos de auditoría y pipeline publicados por la API.</p>
+            </div>
+            <span class="aws-tag tag-pink">Event-Driven</span>
+          </div>
           <div id="events-list" class="events-feed"></div>
         </div>
       </div>
@@ -229,19 +484,23 @@
 
   <!-- MODAL MANIFIESTO S3 -->
   <div id="manifest-modal" class="modal hidden">
-    <div class="modal-content">
-      <div class="card-header">
-        <h3>Manifiesto leído directamente desde Amazon S3</h3>
-        <button class="btn btn-outline btn-sm" id="modal-close">Cerrar</button>
+    <div class="modal-card">
+      <div class="panel-head">
+        <div>
+          <h3>📄 Objeto leído en vivo desde Amazon S3 (AWS Emulator)</h3>
+          <p class="panel-desc" id="manifest-subtitle">s3://clouddeploy-artifacts/...</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="modal-close">✕ Cerrar</button>
       </div>
-      <pre id="manifest-pre" class="code-block"></pre>
+      <pre id="manifest-pre" class="code-dark" style="max-height:58vh;"></pre>
     </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
-  <footer class="footer">
-    Pontificia Universidad Javeriana · Arquitectura de Software · Daniel Santiago Ávila, Katherine Sofía Bravo &amp; Juan Sebastián Álvarez
+  <footer class="aws-footer">
+    <span><strong>Pontificia Universidad Javeriana</strong> · Arquitectura de Software · Cloud Computing (IaaS, PaaS, SaaS) &amp; Multi-Cloud</span>
+    <span>Daniel Santiago Ávila · Katherine Sofía Bravo · Juan Sebastián Álvarez</span>
   </footer>
 
   <script src="app.js"></script>
