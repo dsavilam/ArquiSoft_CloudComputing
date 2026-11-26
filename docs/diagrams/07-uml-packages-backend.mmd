@@ -1,0 +1,91 @@
+classDiagram
+    namespace app_api {
+        class routes_projects {
+            +create_project()
+            +list_projects()
+            +get_project()
+            +update_project()
+            +delete_project()
+        }
+        class routes_deployments {
+            +create_deployment()
+            +list_deployments()
+            +get_deployment()
+            +get_deployment_manifest_from_s3()
+            +update_deployment()
+            +delete_deployment()
+        }
+        class routes_cloud_info {
+            +health()
+            +cloud_status()
+            +recent_events()
+        }
+    }
+
+    namespace app_services {
+        class ProjectService {
+            +create_project()
+            +list_projects()
+            +update_project()
+            +delete_project()
+        }
+        class DeploymentService {
+            +create_deployment()
+            +list_deployments()
+            +get_manifest_from_storage()
+            +update_deployment()
+            +delete_deployment()
+        }
+    }
+
+    namespace app_domain {
+        class models {
+            +CloudProject
+            +DeploymentArtifact
+            +CloudEvent
+        }
+        class ports {
+            <<interface>>
+            +ProjectRepositoryPort
+            +DeploymentRepositoryPort
+            +ArtifactStoragePort
+            +EventQueuePort
+            +CloudBackendBundle
+        }
+    }
+
+    namespace app_adapters {
+        class provider_factory {
+            +AWSEmulatorBundle
+            +build_cloud_bundle()
+        }
+        class aws_dynamodb_repo {
+            +DynamoDBProjectRepository
+            +DynamoDBDeploymentRepository
+        }
+        class aws_s3_storage {
+            +S3ArtifactStorage
+        }
+        class aws_sqs_queue {
+            +SQSEventQueue
+        }
+        class generic_local_adapter {
+            +GenericLocalCloudBundle
+        }
+    }
+
+    routes_projects --> ProjectService
+    routes_deployments --> DeploymentService
+    routes_cloud_info --> provider_factory
+    ProjectService --> ports
+    DeploymentService --> ports
+    ProjectService --> models
+    DeploymentService --> models
+    provider_factory --> aws_dynamodb_repo
+    provider_factory --> aws_s3_storage
+    provider_factory --> aws_sqs_queue
+    provider_factory --> generic_local_adapter
+    aws_dynamodb_repo ..|> ports
+    aws_s3_storage ..|> ports
+    aws_sqs_queue ..|> ports
+    generic_local_adapter ..|> ports

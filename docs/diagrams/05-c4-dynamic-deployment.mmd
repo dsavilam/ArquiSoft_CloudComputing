@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor User as Usuario (Web Dashboard)
+    participant Nginx as Nginx Gateway (Public Subnet)
+    participant API as CloudDeploy API (Private Subnet)
+    participant S3 as Amazon S3 (AWS Emulator)
+    participant DDB as Amazon DynamoDB (AWS Emulator)
+    participant SQS as Amazon SQS (AWS Emulator)
+    participant Worker as Pipeline Worker (Fargate Sim)
+
+    User->>Nginx: POST /api/deployments (project_id, version, Fargate, CodePipeline)
+    Nginx->>API: Forward HTTP :8000 (red interna)
+    API->>DDB: GetItem(CloudProjects, project_id)
+    DDB-->>API: CloudProject verificado
+    API->>S3: PutObject(clouddeploy-artifacts/.../manifest.json)
+    S3-->>API: 200 OK (ETag artefacto)
+    API->>DDB: PutItem(DeploymentArtifacts, status=QUEUED)
+    DDB-->>API: 200 OK
+    API->>SQS: SendMessage(DEPLOYMENT_QUEUED)
+    SQS-->>API: MessageId
+    API-->>Nginx: 201 Created (DeploymentArtifact QUEUED)
+    Nginx-->>User: Respuesta JSON + actualización UI
+
+    Worker->>SQS: ReceiveMessage (long polling)
+    SQS-->>Worker: Mensaje DEPLOYMENT_QUEUED
+    Worker->>DDB: PutItem (status=BUILDING)
+    Worker->>S3: GetObject (verifica manifiesto JSON)
+    S3-->>Worker: Manifiesto íntegro (replicas, cpu, memory)
+    Worker->>DDB: PutItem (status=DEPLOYED)
+    Worker->>SQS: DeleteMessage (ACK)
+    User->>Nginx: GET /api/deployments (actualización estado)
+    Nginx->>API: GET /api/deployments
+    API->>DDB: Scan(DeploymentArtifacts)
+    DDB-->>API: Lista con estado DEPLOYED
+    API-->>User: Despliegue confirmado en UI

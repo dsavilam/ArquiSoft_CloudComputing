@@ -1,0 +1,34 @@
+{
+  "family": "clouddeploy-hub-api-fargate",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/clouddeploy-api-least-privilege-role",
+  "containerDefinitions": [
+    {
+      "name": "clouddeploy-api",
+      "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/clouddeploy-api:1.0.0",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "CLOUD_PROVIDER", "value": "aws-emulator" },
+        { "name": "AWS_REGION", "value": "us-east-1" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/clouddeploy-hub-api",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "fargate"
+        }
+      }
+    }
+  ]
+}

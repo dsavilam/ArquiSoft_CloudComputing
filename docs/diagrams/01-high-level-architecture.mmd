@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph Users["Actores y Canales (Capa SaaS)"]
+        DEV["Equipo DevOps / Arquitectos"]
+        EVAL["Docente / Evaluador"]
+    end
+
+    subgraph PublicNet["VPC 10.0.0.0/16 - Subnet Pública 10.0.1.0/24"]
+        ALB["Nginx Gateway / ALB + Dashboard Web (:8080)"]
+    end
+
+    subgraph PrivateNet["VPC 10.0.0.0/16 - Subnet Privada 10.0.2.0/24 (internal: true)"]
+        API["CloudDeploy API - FastAPI (PaaS / Contenedor)"]
+        WRK["Pipeline Worker (Simulación AWS Fargate / CodePipeline)"]
+        subgraph MultiCloud["Capa Multi-Cloud (Strategy + DIP)"]
+            AWS_AD["AWS SDK Adapter (boto3)"]
+            GEN_AD["Generic Cloud-Agnostic Adapter"]
+        end
+        subgraph Emulator["AWS Emulator Oficial (aws/aws-emulator :9297 HTTPS)"]
+            DDB[("Amazon DynamoDB\nCloudProjects + DeploymentArtifacts")]
+            S3[("Amazon S3\nManifiestos JSON")]
+            SQS[["Amazon SQS\nCola de Eventos CI/CD"]]
+        end
+    end
+
+    subgraph ProdRef["Referencia Producción Multi-Cloud"]
+        AWS_PROD["AWS: Organizations + IAM + Multi-AZ VPC + Fargate + CodePipeline"]
+        OTHER_CLOUDS["Azure / GCP / OCI (Estrategias Active-Active, DR y Best-of-Breed)"]
+    end
+
+    DEV -->|"HTTPS / UI SaaS"| ALB
+    EVAL -->|"Swagger / REST API"| ALB
+    ALB -->|"Proxy interno :8000"| API
+    API --> AWS_AD
+    API --> GEN_AD
+    AWS_AD -->|"CRUD"| DDB
+    AWS_AD -->|"Put/Get Object"| S3
+    AWS_AD -->|"SendMessage"| SQS
+    WRK -->|"Poll Events"| SQS
+    WRK -->|"Verify Artifact"| S3
+    WRK -->|"Update Status"| DDB
+    Emulator -.->|"Misma API Smithy"| AWS_PROD
+    MultiCloud -.->|"Portabilidad sin Lock-in"| OTHER_CLOUDS

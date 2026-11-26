@@ -1,0 +1,44 @@
+classDiagram
+    namespace emulator_package {
+        class emulator_dockerfile {
+            +Base_AmazonLinux2023Minimal
+            +Install_Official_AWS_Emulator_RPM
+            +Env_EMULATOR_BIND_ADDRESS_0_0_0_0
+        }
+        class entrypoint_sh {
+            +start_aws_emulator_9297()
+            +export_ca_pem_shared_volume()
+        }
+    }
+
+    namespace docker_network_vpc {
+        class docker_compose_yml {
+            +public_subnet_10_0_1_0_24
+            +private_subnet_10_0_2_0_24_internal
+            +volume_emulator_certs
+        }
+    }
+
+    namespace infra_aws_reference {
+        class vpc_subnets_tf {
+            +aws_vpc_10_0_0_0_16
+            +public_subnets_IGW
+            +private_subnets_NAT_GW
+        }
+        class ecs_fargate_taskdef {
+            +FARGATE_awsvpc
+            +taskRoleArn_IAM
+            +containerDefinitions
+        }
+        class codepipeline_architecture {
+            +Stage_Source_GitHub
+            +Stage_Build_CodeBuild
+            +Stage_Deploy_ECS_Fargate
+        }
+    }
+
+    docker_compose_yml --> emulator_dockerfile : construye y ejecuta
+    emulator_dockerfile --> entrypoint_sh : ejecuta al iniciar
+    docker_compose_yml ..> vpc_subnets_tf : mapeo local -> nube real
+    ecs_fargate_taskdef ..> vpc_subnets_tf : despliega en subnets privadas
+    codepipeline_architecture ..> ecs_fargate_taskdef : automatiza despliegues

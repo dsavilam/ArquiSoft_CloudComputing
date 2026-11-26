@@ -1,0 +1,40 @@
+classDiagram
+    namespace gateway_nginx {
+        class nginx_conf {
+            +listen_80()
+            +proxy_api_to_backend_8000()
+            +proxy_swagger_docs()
+            +serve_static_spa()
+        }
+    }
+
+    namespace frontend_views {
+        class index_html {
+            +Tab_CloudProjects_CRUD
+            +Tab_DeploymentArtifacts_CRUD
+            +Tab_VPC_AWSEmulator_Telemetry
+            +Modal_S3_Manifest
+        }
+        class styles_css {
+            +DarkCloudTheme
+            +ResponsiveGridLayout
+            +StatusBadges
+        }
+    }
+
+    namespace frontend_controller {
+        class app_js {
+            +apiFetch()
+            +refreshAll()
+            +renderProjects()
+            +renderDeployments()
+            +renderTelemetry()
+            +viewManifest()
+            +seedDemoData()
+        }
+    }
+
+    nginx_conf --> index_html : sirve SPA
+    index_html --> styles_css : aplica estilos
+    index_html --> app_js : invoca eventos DOM
+    app_js --> nginx_conf : consume /api/*

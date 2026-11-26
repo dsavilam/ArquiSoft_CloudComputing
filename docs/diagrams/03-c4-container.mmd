@@ -1,0 +1,27 @@
+flowchart LR
+    USER["[Persona] Usuario / Evaluador\nNavegador Web o Cliente HTTP"]
+
+    subgraph Sys["CloudDeploy Hub [Software System - Docker Compose VPC]"]
+        subgraph Pub["Subnet Pública (10.0.1.0/24)"]
+            WEB["[Container] Web Dashboard SPA\nHTML5 / CSS3 / JS"]
+            NGINX["[Container] Nginx API Gateway\nReverse Proxy (:8080 -> :8000)"]
+        end
+
+        subgraph Priv["Subnet Privada (10.0.2.0/24 - internal: true)"]
+            API["[Container] CloudDeploy API\nPython 3.12 + FastAPI + boto3 (:8000)"]
+            WORKER["[Container] Pipeline Worker\nPython 3.12 + boto3 (Consumer SQS)"]
+            EMU["[Container] AWS Emulator Oficial\nRust Binary (Amazon Linux 2023 :9297 HTTPS)"]
+            DDB[("DynamoDB Emulado\nTablas CRUD")]
+            S3[("S3 Emulado\nBucket Manifiestos")]
+            SQS[["SQS Emulado\nCola clouddeploy-events"]]
+        end
+    end
+
+    USER -->|"HTTPS/HTTP :8080"| NGINX
+    NGINX -->|"Sirve assets estáticos"| WEB
+    NGINX -->|"Proxy /api/* y /docs"| API
+    API -->|"AWS SDK v3/boto3 (HTTPS :9297)"| EMU
+    WORKER -->|"Long-polling SQS + Read S3 + Write DDB"| EMU
+    EMU --- DDB
+    EMU --- S3
+    EMU --- SQS

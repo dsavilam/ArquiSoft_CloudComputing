@@ -1,0 +1,32 @@
+classDiagram
+    namespace worker_runtime {
+        class main_loop {
+            +main()
+            +wait_for_queue()
+        }
+    }
+
+    namespace worker_aws_clients {
+        class boto3_factory {
+            +make_client(dynamodb)
+            +make_client(s3)
+            +make_client(sqs)
+        }
+    }
+
+    namespace worker_pipeline_stages {
+        class deployment_processor {
+            +process_message()
+            +stage_1_build_verify()
+            +stage_2_deploy_fargate_sim()
+        }
+        class state_updater {
+            +update_deployment_status()
+        }
+    }
+
+    main_loop --> boto3_factory : usa clientes AWS Emulator
+    main_loop --> deployment_processor : despacha evento SQS
+    deployment_processor --> state_updater : transiciona QUEUED -> BUILDING -> DEPLOYED
+    deployment_processor --> boto3_factory : lee manifiesto S3
+    state_updater --> boto3_factory : actualiza item DynamoDB

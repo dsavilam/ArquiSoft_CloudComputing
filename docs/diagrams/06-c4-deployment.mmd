@@ -1,0 +1,35 @@
+flowchart LR
+    subgraph Host["Host Local / CI Runner (Docker Engine)"]
+        subgraph VPC["Red Virtual Simulada (VPC 10.0.0.0/16)"]
+            subgraph PubNode["Docker Bridge: public_subnet (10.0.1.0/24)"]
+                C_WEB["Container: clouddeploy-gateway-ui\nImagen: nginx:1.27-alpine\nPuerto Host: 8080 -> 80"]
+            end
+
+            subgraph PrivNode["Docker Bridge: private_subnet (10.0.2.0/24 · internal: true)"]
+                C_API["Container: clouddeploy-api\nImagen: python:3.12-slim + FastAPI\nPuerto Interno: 8000"]
+                C_WRK["Container: clouddeploy-pipeline-worker\nImagen: python:3.12-slim + boto3"]
+                C_EMU["Container: clouddeploy-aws-emulator\nImagen: amazonlinux:2023-minimal + aws-emulator.rpm\nPuerto Interno: 9297 (HTTPS) · RAM: 2GB"]
+                VOL[("Docker Volume: emulator_certs\n/certs/9297/ca.pem")]
+            end
+        end
+    end
+
+    subgraph AWSProd["Equivalencia en Producción AWS (infra/aws-reference/)"]
+        REG["Región us-east-1 (Multi-AZ: us-east-1a, us-east-1b)"]
+        ALB_P["Public Subnets + IGW: Application Load Balancer + NAT GW"]
+        ECS_P["Private Subnets: ECS Cluster sobre AWS Fargate"]
+        CP_P["CI/CD: AWS CodePipeline + CodeBuild -> ECR -> Fargate"]
+        MAN_P["Managed PaaS: DynamoDB + Amazon S3 + Amazon SQS + IAM Roles"]
+        REG --- ALB_P
+        ALB_P --> ECS_P
+        CP_P --> ECS_P
+        ECS_P --> MAN_P
+    end
+
+    C_WEB -->|"HTTP :8000"| C_API
+    C_API -->|"HTTPS :9297"| C_EMU
+    C_WRK -->|"HTTPS :9297"| C_EMU
+    C_EMU -.-> VOL
+    VOL -.-> C_API
+    VOL -.-> C_WRK
+    VPC -.->|"Mismos contenedores Docker + Terraform IaC"| AWSProd

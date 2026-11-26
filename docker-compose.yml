@@ -1,0 +1,96 @@
+services:
+  # ---------------------------------------------------------------------------
+  # SUBNET PRIVADA (10.0.2.0/24 - internal: true)
+  # Emula la capa de servicios Cloud gestionados y cómputo interno sin IP pública
+  # ---------------------------------------------------------------------------
+  aws-emulator:
+    build:
+      context: ./emulator
+      dockerfile: Dockerfile
+    container_name: clouddeploy-aws-emulator
+    environment:
+      - EMULATOR_BIND_ADDRESS=0.0.0.0
+      - EMULATOR_TELEMETRY=off
+    volumes:
+      - emulator_certs:/certs
+    networks:
+      - private_subnet
+    mem_limit: 2g
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: clouddeploy-api
+    environment:
+      - CLOUD_PROVIDER=${CLOUD_PROVIDER:-aws-emulator}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_ENDPOINT_URL=https://aws-emulator:9297
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_CA_BUNDLE=/certs/9297/ca.pem
+      - AWS_VERIFY_SSL=false
+      - VPC_CIDR=10.0.0.0/16
+      - PUBLIC_SUBNET_CIDR=10.0.1.0/24
+      - PRIVATE_SUBNET_CIDR=10.0.2.0/24
+    volumes:
+      - emulator_certs:/certs:ro
+    depends_on:
+      - aws-emulator
+    networks:
+      - private_subnet
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    container_name: clouddeploy-pipeline-worker
+    environment:
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_ENDPOINT_URL=https://aws-emulator:9297
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    volumes:
+      - emulator_certs:/certs:ro
+    depends_on:
+      - aws-emulator
+      - backend
+    networks:
+      - private_subnet
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # SUBNET PÚBLICA (10.0.1.0/24) + PUENTE HACIA SUBNET PRIVADA
+  # Emula un Application Load Balancer (ALB) + Dashboard SaaS expuesto en :8080
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: clouddeploy-gateway-ui
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+    networks:
+      - public_subnet
+      - private_subnet
+    restart: unless-stopped
+
+volumes:
+  emulator_certs:
+
+networks:
+  public_subnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24
+  private_subnet:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24

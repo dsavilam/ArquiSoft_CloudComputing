@@ -1,0 +1,13 @@
+flowchart LR
+    ARCH["[Persona]\nArquitecto Cloud / DevOps\nDefine proyectos IaaS/PaaS/SaaS y estrategias Multi-Cloud"]
+    ENG["[Persona]\nIngeniero de Software\nLanza despliegues y audita manifiestos"]
+
+    HUB["[Software System]\nCloudDeploy Hub\nPlataforma SaaS de gestión de proyectos Cloud y despliegues Multi-Cloud"]
+
+    EMU["[External System]\nAWS Emulator Oficial\nEmula localmente las APIs de DynamoDB, S3 y SQS"]
+    MC["[External System]\nProveedores Cloud Destino\nAWS, Azure, GCP, OCI (modelo de despliegue referenciado)"]
+
+    ARCH -->|"Gestiona proyectos CRUD y revisa telemetría VPC [HTTP/JSON]"| HUB
+    ENG -->|"Ejecuta despliegues y consulta manifiestos [HTTP/JSON]"| HUB
+    HUB -->|"Persiste entidades, artefactos y eventos [AWS SDK / HTTPS TLS]"| EMU
+    HUB -.->|"Genera manifiestos portables IaC/Fargate [JSON/Terraform]"| MC

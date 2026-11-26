@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Presentación — Cloud Computing Services y Estrategias Multi-Cloud</title>
+  <style>
+    @page {
+      size: 297mm 167mm;
+      margin: 0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: #0b1220;
+      color: #0f172a;
+    }
+
+    .slide {
+      width: 297mm;
+      height: 167mm;
+      padding: 13mm 16mm 11mm 16mm;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide:last-child { page-break-after: auto; }
+
+    /* DARK HERO SLIDE */
+    .slide-dark {
+      background: linear-gradient(135deg, #071329 0%, #0f2957 58%, #1d4ed8 100%);
+      color: #ffffff;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2.5px solid #1d4ed8;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .slide-kicker {
+      font-size: 8.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #d97706;
+      margin-bottom: 2px;
+    }
+    .slide-title {
+      font-size: 20pt;
+      font-weight: 800;
+      color: #0f2957;
+      line-height: 1.12;
+    }
+    .slide-num {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 5px;
+      margin-top: 6px;
+    }
+    .slide-dark .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.2);
+      color: #cbd5e1;
+    }
+
+    /* LAYOUTS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 11px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; align-items: stretch; }
+    .grid-1-2 { display: grid; grid-template-columns: 1fr 1.65fr; gap: 13px; align-items: stretch; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .card-navy {
+      background: #0f2957;
+      color: #f8fafc;
+      border: none;
+    }
+    .card-amber {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+    }
+    .card-blue {
+      background: #eff6ff;
+      border: 1.5px solid #3b82f6;
+    }
+    .card-green {
+      background: #f0fdf4;
+      border: 1.5px solid #22c55e;
+    }
+    .card h3 {
+      font-size: 11.5pt;
+      color: #0f2957;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+    .card-navy h3 { color: #fde68a; }
+    .card p, .card li { font-size: 9.3pt; line-height: 1.4; }
+    .card ul { padding-left: 16px; }
+    .card li { margin-bottom: 4px; }
+
+    .kpi-box {
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #0f2957, #1e40af);
+      color: #fff;
+    }
+    .kpi-num { font-size: 22pt; font-weight: 900; color: #fbbf24; }
+    .kpi-lbl { font-size: 8.5pt; color: #dbeafe; margin-top: 2px; }
+
+    /* TABLAS */
+    table { width: 100%; border-collapse: collapse; font-size: 8.7pt; }
+    th {
+      background: #0f2957; color: #fff; padding: 6px 8px;
+      text-align: left; border: 1px solid #0f2957;
+    }
+    td { padding: 5.5px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 8pt;
+      font-weight: 700;
+    }
+    .p-prov { background: #dbeafe; color: #1e40af; }
+    .p-cli { background: #fef3c7; color: #92400e; }
+    .p-ok { background: #dcfce7; color: #166534; }
+
+    /* INFOGRAFÍA RESPONSABILIDAD */
+    .stack-col {
+      display: flex; flex-direction: column; gap: 4px;
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; background: #fff;
+    }
+    .stack-title { text-align: center; font-weight: 800; color: #0f2957; font-size: 10.5pt; margin-bottom: 4px; }
+    .layer {
+      text-align: center; padding: 5px; border-radius: 5px; font-size: 8.3pt; font-weight: 700;
+    }
+    .l-cli { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .l-prov { background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; }
+
+    /* DIAGRAMA EN SLIDE */
+    .diagram-stage {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .diagram-stage .diagram-svg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .diagram-stage .diagram-svg svg {
+      max-width: 100% !important;
+      max-height: 110mm !important;
+      width: auto !important;
+      height: auto !important;
+    }
+
+    /* TIMELINE HORIZONTAL */
+    .timeline-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+    }
+    .tl-card {
+      background: #f8fafc;
+      border-top: 5px solid #1d4ed8;
+      border-radius: 0 0 10px 10px;
+      border-left: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px;
+    }
+    .tl-card .yr { font-size: 12pt; font-weight: 900; color: #d97706; margin-bottom: 4px; }
+    .tl-card p { font-size: 8.6pt; line-height: 1.38; }
+
+    /* PIPELINE GRAPHIC */
+    .pipe-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .pipe-step {
+      background: #eff6ff;
+      border: 2px solid #2563eb;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .pipe-step strong { display: block; color: #0f2957; font-size: 10pt; margin-bottom: 4px; }
+    .pipe-step span { font-size: 8.3pt; color: #334155; }
+    .pipe-arrow { font-size: 18pt; font-weight: 900; color: #d97706; }
+
+    code {
+      font-family: Consolas, monospace;
+      background: #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 8.4pt;
+      color: #0f172a;
+    }
+    .card-navy code {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: PORTADA -->
+  <section class="slide slide-dark">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgba(251,191,36,0.7);padding-bottom:10px;">
+      <div>
+        <div style="font-size:13pt;font-weight:800;color:#fde68a;letter-spacing:0.6px;">PONTIFICIA UNIVERSIDAD JAVERIANA</div>
+        <div style="font-size:9.5pt;color:#cbd5e1;">Facultad de Ingeniería · Arquitectura de Software</div>
+      </div>
+      <div style="background:rgba(245,158,11,0.25);border:1px solid #fbbf24;padding:6px 14px;border-radius:999px;font-size:9pt;font-weight:700;color:#fef3c7;">
+        Exposición Técnica + Demo Docker
+      </div>
+    </div>
+
+    <div style="margin:auto 0;">
+      <div style="color:#38bdf8;font-size:10.5pt;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:8px;">
+        Cloud Computing Services
+      </div>
+      <div style="font-size:30pt;font-weight:900;line-height:1.12;margin-bottom:12px;">
+        Modelos de Servicio (IaaS, PaaS, SaaS)<br/>y Estrategias Multi-Cloud
+      </div>
+      <p style="font-size:12pt;color:#dbeafe;max-width:85%;line-height:1.45;margin-bottom:18px;">
+        De los fundamentos Cloud y OpenStack al ecosistema AWS (IAM, Organizations, VPC, Fargate, CodePipeline) y demostración funcional con el <strong>AWS Emulator oficial</strong>.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <span style="background:rgba(255,255,255,0.14);padding:6px 12px;border-radius:8px;font-size:9.2pt;font-weight:700;">Daniel Santiago Ávila</span>
+        <span style="background:rgba(255,255,255,0.14);padding:6px 12px;border-radius:8px;font-size:9.2pt;font-weight:700;">Katherine Sofía Bravo</span>
+        <span style="background:rgba(255,255,255,0.14);padding:6px 12px;border-radius:8px;font-size:9.2pt;font-weight:700;">Juan Sebastián Álvarez</span>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Repositorio: github.com/dsavilam/ArquiSoft_CloudComputing (Tag v1.0.0)</span>
+      <span>Bogotá D.C., Colombia · 2026</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: QUÉ ES CLOUD Y TIPOS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">1. Fundamentos Generales</div>
+        <div class="slide-title">¿Qué es Cloud Computing y qué tipos de nube existen?</div>
+      </div>
+      <div class="slide-num">02 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="card card-blue">
+        <h3>Definición NIST SP 800-145</h3>
+        <p>Acceso ubicuo, bajo demanda y en red a un conjunto compartido de recursos configurables (cómputo, red, almacenamiento y servicios) aprovisionables en segundos con pago por uso (<strong>CAPEX → OPEX</strong>).</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <h3>Nube Pública</h3>
+          <p>Infraestructura compartida operada por terceros (AWS, Azure, GCP, OCI). Máxima elasticidad y escala global.</p>
+        </div>
+        <div class="card">
+          <h3>Nube Privada</h3>
+          <p>Dedicada a una sola organización (on-premise o alojada con OpenStack/VMware). Máximo control regulatorio.</p>
+        </div>
+        <div class="card">
+          <h3>Nube Híbrida</h3>
+          <p>Combina nube privada + pública interconectadas (VPN / Direct Connect) para cargas sensibles + picos.</p>
+        </div>
+        <div class="card card-amber">
+          <h3>Multi-Cloud</h3>
+          <p>Uso deliberado de <strong>≥2 nubes públicas</strong> para evitar <em>vendor lock-in</em>, ganar resiliencia y usar <em>best-of-breed</em>.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="kpi-box"><div class="kpi-num">5 Pilares</div><div class="kpi-lbl">Autoservicio · Red amplia · Pooling · Elasticidad · Pago medido</div></div>
+        <div class="kpi-box"><div class="kpi-num">&gt;87%</div><div class="kpi-lbl">Empresas operando arquitecturas Híbridas o Multi-Cloud</div></div>
+        <div class="kpi-box"><div class="kpi-num">4 Líderes</div><div class="kpi-lbl">AWS · Microsoft Azure · Google Cloud (GCP) · Oracle (OCI)</div></div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Cloud Computing Services &amp; Multi-Cloud</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 3: IAAS PAAS SAAS INFOGRAFIA -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">2. Modelos de Servicio</div>
+        <div class="slide-title">IaaS, PaaS y SaaS: Matriz de Responsabilidad Compartida</div>
+      </div>
+      <div class="slide-num">03 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;font-size:9pt;">
+        <span class="pill p-cli">Gestionado por el Cliente</span>
+        <span class="pill p-prov">Gestionado por el Proveedor Cloud</span>
+      </div>
+      <div class="grid-4">
+        <div class="stack-col">
+          <div class="stack-title">On-Premise</div>
+          <div class="layer l-cli">Datos y Acceso</div>
+          <div class="layer l-cli">Aplicaciones</div>
+          <div class="layer l-cli">Runtime / Middleware</div>
+          <div class="layer l-cli">Sistema Operativo</div>
+          <div class="layer l-cli">Virtualización</div>
+          <div class="layer l-cli">Servidores, Red y Storage</div>
+        </div>
+        <div class="stack-col">
+          <div class="stack-title">IaaS (EC2, VPC, OpenStack)</div>
+          <div class="layer l-cli">Datos y Acceso</div>
+          <div class="layer l-cli">Aplicaciones</div>
+          <div class="layer l-cli">Runtime / Middleware</div>
+          <div class="layer l-cli">Sistema Operativo</div>
+          <div class="layer l-prov">Virtualización</div>
+          <div class="layer l-prov">Servidores, Red y Storage</div>
+        </div>
+        <div class="stack-col">
+          <div class="stack-title">PaaS (Fargate, DynamoDB)</div>
+          <div class="layer l-cli">Datos y Acceso</div>
+          <div class="layer l-cli">Aplicaciones / Contenedor</div>
+          <div class="layer l-prov">Runtime / Middleware</div>
+          <div class="layer l-prov">Sistema Operativo</div>
+          <div class="layer l-prov">Virtualización</div>
+          <div class="layer l-prov">Servidores, Red y Storage</div>
+        </div>
+        <div class="stack-col">
+          <div class="stack-title">SaaS (Salesforce, M365)</div>
+          <div class="layer l-cli">Datos y Acceso</div>
+          <div class="layer l-prov">Aplicaciones</div>
+          <div class="layer l-prov">Runtime / Middleware</div>
+          <div class="layer l-prov">Sistema Operativo</div>
+          <div class="layer l-prov">Virtualización</div>
+          <div class="layer l-prov">Servidores, Red y Storage</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><strong>IaaS:</strong> Control máximo de SO y red. Ideal para migraciones y HPC. Mayor carga operativa.</div>
+        <div class="card"><strong>PaaS / CaaS:</strong> Foco en el código de negocio y velocidad de entrega. Riesgo de acoplamiento si no se abstrae.</div>
+        <div class="card"><strong>SaaS:</strong> Uso inmediato vía navegador; cero mantenimiento de infraestructura, personalización acotada.</div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Modelos de Servicio IaaS / PaaS / SaaS</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 4: ESTRATEGIAS MULTI-CLOUD -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">3. Estrategias Multi-Cloud</div>
+        <div class="slide-title">Patrones Multi-Cloud, Compromisos y Casos de Éxito</div>
+      </div>
+      <div class="slide-num">04 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-4">
+        <div class="card card-blue">
+          <h3>Best-of-Breed</h3>
+          <p>Aprovecha lo mejor de cada nube: ej. transaccional en AWS + BigQuery en GCP + Entra ID en Azure.</p>
+        </div>
+        <div class="card card-green">
+          <h3>Active-Active</h3>
+          <p>Tráfico simultáneo en dos nubes. Máxima disponibilidad; exige sincronización compleja de datos.</p>
+        </div>
+        <div class="card card-amber">
+          <h3>Active-Passive (DR)</h3>
+          <p>Operación primaria en una nube y recuperación ante desastres (IaC + backups) en una segunda nube.</p>
+        </div>
+        <div class="card">
+          <h3>Portabilidad / Bursting</h3>
+          <p>Contenedores Docker/Kubernetes + Puertos/Adaptadores para migrar o absorber picos sin reescribir código.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Ventajas vs. Retos Reales</h3>
+          <ul>
+            <li><strong>Pros:</strong> Mitiga <em>vendor lock-in</em>, poder de negociación FinOps, resiliencia extrema y cumplimiento regulatorio.</li>
+            <li><strong>Retos:</strong> <strong>Costos de egress</strong> entre nubes, mayor latencia, complejidad en IAM federado y equipos con skills heterogéneos.</li>
+          </ul>
+        </div>
+        <div class="card card-navy">
+          <h3>Casos de Éxito en la Industria</h3>
+          <ul>
+            <li><strong>Mercado Libre:</strong> Plataforma interna Fury desplegando microservicios sobre AWS y GCP.</li>
+            <li><strong>Spotify &amp; Snap:</strong> Combinación estratégica de GCP y AWS para escala y continuidad.</li>
+            <li><strong>Banca Global (BBVA / HSBC):</strong> Requisitos regulatorios de resiliencia operativa Multi-Cloud.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Estrategias Multi-Cloud</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 5: LOS 4 HYPERSCALERS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">4. Ecosistema Global de Proveedores</div>
+        <div class="slide-title">Los 4 Grandes: AWS, Azure, Google Cloud (GCP) y Oracle (OCI)</div>
+      </div>
+      <div class="slide-num">05 / 18</div>
+    </div>
+    <div class="slide-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Dimensión</th>
+            <th>AWS (~31%)</th>
+            <th>Microsoft Azure (~24%)</th>
+            <th>Google Cloud - GCP (~12%)</th>
+            <th>Oracle Cloud - OCI (~3-4%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>IaaS / VMs</strong></td><td>Amazon EC2</td><td>Azure Virtual Machines</td><td>Compute Engine</td><td>OCI Compute &amp; Bare Metal</td></tr>
+          <tr><td><strong>Contenedores</strong></td><td>ECS / EKS / <strong>AWS Fargate</strong></td><td>AKS / Container Apps</td><td>GKE / Cloud Run</td><td>OKE / Container Instances</td></tr>
+          <tr><td><strong>Objetos &amp; NoSQL</strong></td><td>Amazon S3 / DynamoDB</td><td>Blob Storage / Cosmos DB</td><td>Cloud Storage / Firestore</td><td>Object Storage / NoSQL</td></tr>
+          <tr><td><strong>Redes &amp; Auth</strong></td><td>Amazon VPC / IAM / Org</td><td>Azure VNet / Entra ID</td><td>VPC Global / Cloud IAM</td><td>VCN / IAM Compartments</td></tr>
+          <tr><td><strong>CI/CD Nativo</strong></td><td><strong>AWS CodePipeline</strong></td><td>Azure Pipelines</td><td>Cloud Build / Deploy</td><td>OCI DevOps</td></tr>
+          <tr><td><strong>Diferenciador</strong></td><td>Mayor catálogo (&gt;200 servicios) y madurez del ecosistema.</td><td>Sinergia corporativa Microsoft, nube híbrida e IA.</td><td>Analítica BigQuery, Kubernetes nativo e IA/ML.</td><td>Rendimiento Bare Metal, DBs Oracle y bajo egress.</td></tr>
+        </tbody>
+      </table>
+      <div class="card card-amber" style="padding:8px 12px;">
+        <strong>Enfoque de la presentación:</strong> Tras revisar el panorama general de los 4 hyperscalers y su arquitectura común, profundizaremos en <strong>AWS</strong> por su liderazgo de mercado, madurez arquitectónica y el lanzamiento del nuevo <strong>AWS Emulator oficial</strong>.
+      </div>
+    </div>
+    <div class="slide-footer"><span>Comparativa Hyperscalers</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 6: OPENSTACK -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">5. Base Arquitectónica de la Nube</div>
+        <div class="slide-title">OpenStack y los Bloques Fundamentales de Toda Nube Moderna</div>
+      </div>
+      <div class="slide-num">06 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-1-2">
+        <div class="card card-navy">
+          <h3>¿Qué es OpenStack?</h3>
+          <p style="margin-bottom:8px;">Plataforma open-source (NASA + Rackspace, 2010) que permite operar nubes privadas e híbridas IaaS con recursos virtualizados controlados vía API.</p>
+          <p><strong>Conexión conceptual:</strong> Aunque AWS, Azure, GCP y OCI usan software propietario a hiperescala, todos comparten la misma descomposición de capas que estandarizó OpenStack.</p>
+        </div>
+        <div class="card">
+          <h3>Mapeo de Componentes OpenStack → Hyperscalers (AWS)</h3>
+          <table>
+            <thead>
+              <tr><th>Capa Cloud</th><th>Proyecto OpenStack</th><th>Equivalente AWS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cómputo Virtual</td><td><strong>Nova</strong></td><td>Amazon EC2 / Nitro</td></tr>
+              <tr><td>Redes Definidas por Software (SDN)</td><td><strong>Neutron</strong></td><td>Amazon VPC, Subnets, Route Tables</td></tr>
+              <tr><td>Almacenamiento Objetos / Bloques</td><td><strong>Swift / Cinder</strong></td><td>Amazon S3 / Amazon EBS</td></tr>
+              <tr><td>Identidad y Autenticación</td><td><strong>Keystone</strong></td><td>AWS IAM &amp; STS</td></tr>
+              <tr><td>Imágenes y Orquestación IaC</td><td><strong>Glance / Heat</strong></td><td>AMIs / CloudFormation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>OpenStack y Anatomía IaaS</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 7: EVOLUCIÓN DE AWS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">6. Enfoque AWS</div>
+        <div class="slide-title">Evolución de los Servicios de AWS y su Impacto Estratégico</div>
+      </div>
+      <div class="slide-num">07 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="timeline-row">
+        <div class="tl-card"><div class="yr">2004–2006</div><p><strong>IaaS Pionero:</strong> SQS, S3 y EC2. Nace la infraestructura programable bajo demanda.</p></div>
+        <div class="tl-card"><div class="yr">2009–2012</div><p><strong>Red, Seguridad y PaaS:</strong> VPC, RDS, IAM, Elastic Beanstalk y DynamoDB.</p></div>
+        <div class="tl-card"><div class="yr">2014–2015</div><p><strong>Serverless y CI/CD:</strong> Lambda, ECS y <strong>AWS CodePipeline</strong> automatizan entregas.</p></div>
+        <div class="tl-card"><div class="yr">2017–2020</div><p><strong>Contenedores sin Servidor:</strong> <strong>AWS Fargate</strong>, Organizations y AWS Nitro.</p></div>
+        <div class="tl-card"><div class="yr">2023–2026</div><p><strong>IA y DevEx Local:</strong> Bedrock y el nuevo <strong>AWS Emulator oficial</strong> open-source.</p></div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-amber">
+          <h3>¿Por qué importa esta evolución? (Ejemplo Real)</h3>
+          <p>Antes (EC2 manual): semanas aprovisionando servidores, parches Linux y balanceo manual. Hoy (<strong>CodePipeline + Fargate + DynamoDB</strong>): un push a Git despliega microservicios Multi-AZ en minutos con cero administración de servidores.</p>
+        </div>
+        <div class="card card-green">
+          <h3>Impacto Medible en Negocio</h3>
+          <ul>
+            <li>Eliminación del <em>undifferentiated heavy lifting</em> operativo.</li>
+            <li>Resiliencia Multi-AZ nativa y pago exacto por segundo ejecutado.</li>
+            <li>Reducción drástica del <em>Time-to-Market</em> para equipos de producto.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Evolución de AWS</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 8: AUTH, ORGANIZATIONS Y CUENTAS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">7. Gobernanza y Seguridad en AWS</div>
+        <div class="slide-title">Auth (IAM), AWS Organizations y Estrategia Multi-Cuenta</div>
+      </div>
+      <div class="slide-num">08 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card card-blue">
+          <h3>Autenticación y Autorización (AWS IAM)</h3>
+          <ul>
+            <li><strong>Usuario Root:</strong> Solo para tareas críticas iniciales, siempre con MFA.</li>
+            <li><strong>Usuarios vs. Roles (STS):</strong> Las aplicaciones y contenedores (Fargate) <strong>nunca usan claves fijas</strong>; asumen <strong>IAM Roles</strong> con credenciales temporales.</li>
+            <li><strong>Políticas JSON:</strong> Principio de <strong>Mínimo Privilegio</strong> (<code>Effect: Allow/Deny</code>, <code>Action</code>, <code>Resource</code>).</li>
+            <li><strong>Federación (IAM Identity Center):</strong> Acceso SSO corporativo centralizado.</li>
+          </ul>
+        </div>
+        <div class="card card-amber">
+          <h3>AWS Organizations y Jerarquía de Cuentas</h3>
+          <ul>
+            <li><strong>Management Account:</strong> Gobierno global y <strong>Consolidated Billing</strong>.</li>
+            <li><strong>Organizational Units (OUs):</strong> Agrupan cuentas por propósito (<em>Security, Production, Non-Prod, Sandbox</em>).</li>
+            <li><strong>Aislamiento de Blast Radius:</strong> Cada ambiente (Dev/QA/Prod) es una cuenta AWS independiente.</li>
+            <li><strong>Service Control Policies (SCPs):</strong> Guardrails preventivos (ej. bloquear regiones no aprobadas o evitar desactivar CloudTrail).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="text-align:center;background:#0f2957;color:#fff;padding:9px;">
+        <strong>Management Account</strong> ➔ <strong>OU Security</strong> (Log Archive / Audit) · <strong>OU Workloads</strong> (Cuenta Dev · Cuenta QA · Cuenta Prod) · <strong>SCPs Globales</strong>
+      </div>
+    </div>
+    <div class="slide-footer"><span>IAM, Organizations y Cuentas</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 9: REGIONES, AZs Y VPC -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">8. Infraestructura Global y Redes Cloud</div>
+        <div class="slide-title">Regiones, Zonas de Disponibilidad (AZs) y Diseño de una VPC</div>
+      </div>
+      <div class="slide-num">09 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card"><strong>Región (ej. us-east-1):</strong> Área geográfica independiente elegida por latencia, costos y soberanía de datos.</div>
+        <div class="card"><strong>Zona de Disponibilidad (AZ):</strong> Datacenters aislados con energía/red propia unidos por fibra &lt;2ms dentro de la Región.</div>
+        <div class="card"><strong>VPC (10.0.0.0/16):</strong> Red virtual privada aislada dentro de una Región, dividida en subnets por AZ.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-green">
+          <h3>Subnet Pública (10.0.1.0/24)</h3>
+          <ul>
+            <li>Route Table con ruta <code>0.0.0.0/0 ➔ Internet Gateway (IGW)</code>.</li>
+            <li>Instancias/servicios pueden recibir IP pública.</li>
+            <li>Aloja: <strong>Application Load Balancer (ALB)</strong>, <strong>NAT Gateway</strong> y Nginx Gateway (en nuestro demo).</li>
+            <li>Control de tráfico: <strong>Security Groups</strong> (stateful) + <strong>NACLs</strong> (stateless).</li>
+          </ul>
+        </div>
+        <div class="card card-amber">
+          <h3>Subnet Privada (10.0.2.0/24)</h3>
+          <ul>
+            <li><strong>Sin acceso directo desde Internet</strong> (no tiene ruta al IGW).</li>
+            <li>Salida controlada (ej. bajar imágenes/parches) vía <strong>NAT Gateway</strong> o <strong>VPC Endpoints</strong> privados hacia S3/DynamoDB.</li>
+            <li>Aloja: <strong>API Backend (Fargate)</strong>, <strong>Pipeline Worker</strong> y <strong>Bases de Datos</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Regiones, AZs y Configuración de VPC</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 10: FARGATE Y CODEPIPELINE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">9. Servicios Insignia de Clase</div>
+        <div class="slide-title">Ejemplo Integrado: AWS CodePipeline + AWS Fargate</div>
+      </div>
+      <div class="slide-num">10 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="pipe-flow">
+        <div class="pipe-step"><strong>1. Source</strong><span>Commit / Tag en GitHub<br/>(CodePipeline detecta cambio y guarda artefacto en S3)</span></div>
+        <div class="pipe-arrow">➜</div>
+        <div class="pipe-step"><strong>2. Build &amp; Test</strong><span>AWS CodeBuild construye Docker, corre pytest con AWS Emulator y sube imagen a ECR</span></div>
+        <div class="pipe-arrow">➜</div>
+        <div class="pipe-step"><strong>3. Deploy</strong><span>CodePipeline actualiza el Servicio ECS sin downtime (Rolling / Blue-Green)</span></div>
+        <div class="pipe-arrow">➜</div>
+        <div class="pipe-step" style="background:#fffbeb;border-color:#d97706;"><strong>4. AWS Fargate</strong><span>Ejecuta contenedores serverless en Subnets Privadas Multi-AZ con IAM Role</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>¿Por qué AWS Fargate ejemplifica PaaS/CaaS?</h3>
+          <ul>
+            <li>Solo defines CPU, RAM, imagen Docker y puerto (<code>ecs-fargate-taskdef.json</code>).</li>
+            <li>No existen servidores EC2 que parchar ni clústeres de nodos que sobredimensionar.</li>
+            <li>Escalado automático y aislamiento fuerte por tarea.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>¿Por qué AWS CodePipeline ejemplifica CI/CD Cloud?</h3>
+          <ul>
+            <li>Orquesta Source → Build → Test → Deploy de forma 100% gestionada.</li>
+            <li>Usa <strong>Amazon S3</strong> como almacén de artefactos entre etapas.</li>
+            <li>Garantiza trazabilidad, auditoría y despliegues repetibles en Dev/QA/Prod.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>AWS Fargate &amp; AWS CodePipeline</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 11: LOCALSTACK VS AWS EMULATOR -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">10. Desarrollo y Pruebas Locales</div>
+        <div class="slide-title">LocalStack vs. AWS Emulator Oficial (github.com/aws/aws-emulator)</div>
+      </div>
+      <div class="slide-num">11 / 18</div>
+    </div>
+    <div class="slide-body">
+      <table>
+        <thead>
+          <tr><th>Aspecto</th><th>LocalStack</th><th>AWS Emulator Oficial (Usado en el Demo)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Mantenimiento</strong></td><td>Tercero (LocalStack GmbH) · Modelo Freemium/Pro</td><td><strong>Oficial de AWS</strong> · Open-source sin costo adicional</td></tr>
+          <tr><td><strong>Motor Técnico</strong></td><td>Python + Moto; puerto <code>4566</code></td><td><strong>Rust</strong> generado desde modelos oficiales <strong>Smithy</strong>; HTTPS puerto <code>9297</code></td></tr>
+          <tr><td><strong>Ejecución</strong></td><td>Contenedor Docker oficial</td><td>Paquete Linux (<code>.deb/.rpm</code>) empaquetado en nuestro <code>Dockerfile</code></td></tr>
+          <tr><td><strong>Fidelidad &amp; Alcance</strong></td><td>Amplia emulación comunitaria; funciones avanzadas de pago</td><td>Alta fidelidad en <strong>DynamoDB, S3 y SQS</strong>; reportes públicos por release. <em>No evalúa políticas IAM ni enruta tráfico VPC real</em> (se complementa con Docker networks).</td></tr>
+        </tbody>
+      </table>
+      <div class="card card-blue">
+        <strong>Ventaja para el curso y CI/CD:</strong> El código usa el SDK oficial de AWS (<code>boto3</code>) sin cambios, apuntando simplemente <code>AWS_ENDPOINT_URL=https://aws-emulator:9297</code>. Al pasar a AWS real solo cambia la variable de entorno.
+      </div>
+    </div>
+    <div class="slide-footer"><span>LocalStack vs. AWS Emulator Oficial</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 12: RELACIÓN TEMAS Y MERCADO LABORAL -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">11. Integración y Mercado</div>
+        <div class="slide-title">Relación entre los Temas y Panorama del Mercado Laboral</div>
+      </div>
+      <div class="slide-num">12 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="card card-navy" style="text-align:center;">
+        <strong>Modelos (IaaS/PaaS/SaaS)</strong> ➔ definen qué delegamos · <strong>Multi-Cloud</strong> ➔ evita lock-in · <strong>VPC/IAM/Org</strong> ➔ aseguran la operación · <strong>Fargate/CodePipeline/Emulator</strong> ➔ aceleran la entrega
+      </div>
+      <table>
+        <thead>
+          <tr><th>Dominio</th><th>Roles Principales</th><th>Certificaciones Top</th><th>Demanda</th><th>Rango Referencial (USD/año)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>IaaS/PaaS/SaaS</strong></td><td>Cloud Engineer, Solutions Architect</td><td>AWS Cloud Practitioner / SAA, AZ-900</td><td><span class="pill p-ok">Muy Alta</span></td><td>LATAM $24k–55k · Global $95k–145k</td></tr>
+          <tr><td><strong>Multi-Cloud &amp; FinOps</strong></td><td>Multi-Cloud Architect, FinOps Lead</td><td>Terraform Associate, CKA, FinOps</td><td><span class="pill p-ok">En auge</span></td><td>LATAM $48k–85k · Global $145k–210k</td></tr>
+          <tr><td><strong>AWS IAM / Org / VPC</strong></td><td>Cloud Security &amp; Network Engineer</td><td>AWS Security / Advanced Networking</td><td><span class="pill p-ok">Crítica</span></td><td>LATAM $42k–78k · Global $135k–195k</td></tr>
+          <tr><td><strong>Fargate / CI-CD / Docker</strong></td><td>DevOps / SRE / Platform Engineer</td><td>AWS DevOps Pro, Docker DCA</td><td><span class="pill p-ok">Muy Alta</span></td><td>LATAM $36k–70k · Global $125k–180k</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer"><span>Relación de Temas y Mercado Laboral</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 13: SÍNTESIS MATRICES SOLID, CALIDAD, TÁCTICAS Y PATRONES -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">12. Análisis Arquitectónico</div>
+        <div class="slide-title">Síntesis: SOLID, Atributos de Calidad, Tácticas y Patrones</div>
+      </div>
+      <div class="slide-num">13 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card card-blue">
+          <h3>Principios SOLID en Cloud &amp; Multi-Cloud</h3>
+          <ul>
+            <li><strong>SRP:</strong> Subnets por capa, cuentas separadas por ambiente y contenedores enfocados.</li>
+            <li><strong>OCP &amp; LSP:</strong> Nuevos proveedores o <strong>AWS Emulator</strong> sustituyen implementaciones sin romper contratos.</li>
+            <li><strong>ISP:</strong> Políticas IAM de mínimo privilegio y puertos segregados (Repo, Storage, Queue).</li>
+            <li><strong>DIP (Clave Multi-Cloud):</strong> Dominio desacoplado del SDK de AWS mediante interfaces.</li>
+          </ul>
+        </div>
+        <div class="card card-green">
+          <h3>Atributos de Calidad Prioritarios</h3>
+          <ul>
+            <li><strong>Disponibilidad:</strong> Multi-AZ, auto-recuperación Fargate y DR Multi-Cloud.</li>
+            <li><strong>Escalabilidad:</strong> Elasticidad serverless + colas SQS ante ráfagas.</li>
+            <li><strong>Seguridad:</strong> IAM Roles, SCPs y aislamiento en Subnets Privadas.</li>
+            <li><strong>Portabilidad y Testabilidad:</strong> Docker + Puertos/Adaptadores + AWS Emulator ($0 en CI).</li>
+          </ul>
+        </div>
+        <div class="card card-amber">
+          <h3>Tácticas Arquitectónicas Clave</h3>
+          <ul>
+            <li>Redundancia Activa/Pasiva (Multi-AZ y Multi-Cloud).</li>
+            <li>Desacoplamiento asíncrono por colas (Amazon SQS).</li>
+            <li>Limitar exposición (<code>internal: true</code> / Subnets Privadas).</li>
+            <li>Encapsulación de proveedor e Infraestructura Inmutable (IaC).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Patrones de Arquitectura y Diseño</h3>
+          <ul>
+            <li><strong>Hexagonal (Ports &amp; Adapters) + Strategy/Factory</strong> para Multi-Cloud.</li>
+            <li><strong>API Gateway / Reverse Proxy</strong> (Nginx / ALB en Subnet Pública).</li>
+            <li><strong>Queue-Based Load Leveling</strong> (SQS + Pipeline Worker).</li>
+            <li><strong>Repository + Claim Check</strong> (metadatos DynamoDB + manifiestos S3).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Matrices de Análisis Arquitectónico</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 14: ALTO NIVEL Y C4 CONTEXT / CONTAINER -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">13. Caso Práctico: CloudDeploy Hub</div>
+        <div class="slide-title">Arquitectura de Alto Nivel y C4 Contenedores (VPC + AWS Emulator)</div>
+      </div>
+      <div class="slide-num">14 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="diagram-stage">
+        <div class="mermaid">{{DIAGRAM_03}}</div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>C4 Container Diagram — CloudDeploy Hub</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 15: C4 COMPONENT Y DINÁMICO -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">14. Diseño Interno y Comportamiento</div>
+        <div class="slide-title">Diagrama Dinámico C4: Flujo CRUD + S3 + SQS + Worker</div>
+      </div>
+      <div class="slide-num">15 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="diagram-stage">
+        <div class="mermaid">{{DIAGRAM_05}}</div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>C4 Dynamic Diagram — Flujo de Despliegue</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 16: C4 DEPLOYMENT -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">15. Despliegue Local y Equivalencia Cloud</div>
+        <div class="slide-title">Diagrama de Despliegue C4: Docker VPC ➜ Producción AWS</div>
+      </div>
+      <div class="slide-num">16 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="diagram-stage">
+        <div class="mermaid">{{DIAGRAM_06}}</div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>C4 Deployment Diagram</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 17: DEMO EN VIVO -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">16. Demostración Funcional</div>
+        <div class="slide-title">Demo en Vivo: Docker Compose + AWS Emulator Oficial</div>
+      </div>
+      <div class="slide-num">17 / 18</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card card-navy">
+          <h3>2 Entidades con CRUD Completo</h3>
+          <ul>
+            <li><strong>Entidad 1 — <code>CloudProject</code>:</strong> Crear, listar, editar y eliminar proyectos (IaaS/PaaS/SaaS, AWS/Azure/GCP/OCI, estrategia Multi-Cloud) en <strong>DynamoDB</strong>.</li>
+            <li><strong>Entidad 2 — <code>DeploymentArtifact</code>:</strong> Crear, consultar, actualizar y eliminar despliegues en <strong>DynamoDB</strong>, guardando su manifiesto JSON en <strong>Amazon S3</strong> y publicando eventos en <strong>Amazon SQS</strong>.</li>
+            <li><strong>Worker Asíncrono:</strong> Consume SQS, verifica S3 y actualiza estado <code>QUEUED ➜ BUILDING ➜ DEPLOYED</code>.</li>
+          </ul>
+        </div>
+        <div class="card card-green">
+          <h3>Guía de Verificación en Video</h3>
+          <ol style="padding-left:18px;font-size:9.2pt;line-height:1.5;">
+            <li>Ejecutar <code>docker compose up -d --build</code> y mostrar <code>docker compose ps</code>.</li>
+            <li>Abrir Dashboard SaaS en <code>http://localhost:8080</code> (Subnet Pública).</li>
+            <li>Probar CRUD de <strong>CloudProject</strong> y <strong>DeploymentArtifact</strong>.</li>
+            <li>Abrir <strong>"Ver Manifiesto S3"</strong> y la pestaña <strong>Topología VPC &amp; AWS Emulator</strong>.</li>
+            <li>Mostrar Swagger <code>/docs</code> y ejecutar <code>pytest -v</code> (validando <code>aws-emulator</code> y <code>generic-local</code> Multi-Cloud).</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Demostración Funcional con Docker y AWS Emulator</span><span>Pontificia Universidad Javeriana</span></div>
+  </section>
+
+  <!-- SLIDE 18: CONCLUSIONES Y CIERRE -->
+  <section class="slide slide-dark">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgba(251,191,36,0.7);padding-bottom:8px;">
+      <div style="font-size:16pt;font-weight:800;color:#fde68a;">Conclusiones Clave</div>
+      <div style="font-size:9.5pt;color:#cbd5e1;">18 / 18</div>
+    </div>
+
+    <div class="grid-2" style="margin:auto 0;gap:14px;">
+      <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:14px;">
+        <h3 style="color:#38bdf8;margin-bottom:6px;">1. IaaS, PaaS y SaaS se Complementan</h3>
+        <p style="font-size:10pt;color:#e2e8f0;line-height:1.45;">La combinación óptima une control de red en IaaS (VPC), productividad serverless en PaaS (Fargate, CodePipeline, DynamoDB) y eficiencia operativa en SaaS.</p>
+      </div>
+      <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:14px;">
+        <h3 style="color:#fbbf24;margin-bottom:6px;">2. Multi-Cloud Requiere Arquitectura Limpia</h3>
+        <p style="font-size:10pt;color:#e2e8f0;line-height:1.45;">La portabilidad real nace de contenedores Docker, IaC y Principio DIP (Puertos y Adaptadores), balanceando resiliencia frente a costos de egress y complejidad.</p>
+      </div>
+      <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:14px;">
+        <h3 style="color:#4ade80;margin-bottom:6px;">3. Seguridad y Red Primero</h3>
+        <p style="font-size:10pt;color:#e2e8f0;line-height:1.45;">IAM con mínimo privilegio, AWS Organizations multi-cuenta y VPCs Multi-AZ con Subnets Privadas son la base indispensable de cualquier sistema productivo.</p>
+      </div>
+      <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:14px;">
+        <h3 style="color:#c084fc;margin-bottom:6px;">4. AWS Emulator Oficial Acelera la Ingeniería</h3>
+        <p style="font-size:10pt;color:#e2e8f0;line-height:1.45;">Permite validar flujos reales de DynamoDB, S3 y SQS en Docker con costo $0 antes de desplegar en la nube real.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>¡Gracias! · Daniel Santiago Ávila · Katherine Sofía Bravo · Juan Sebastián Álvarez</span>
+      <span>github.com/dsavilam/ArquiSoft_CloudComputing · Tag v1.0.0</span>
+    </div>
+  </section>
+
+  <script src="mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      securityLevel: 'loose',
+      themeVariables: {
+        primaryColor: '#e0f2fe',
+        primaryTextColor: '#0f172a',
+        primaryBorderColor: '#0284c7',
+        lineColor: '#334155',
+        secondaryColor: '#fef3c7',
+        tertiaryColor: '#f1f5f9',
+        fontFamily: 'Segoe UI, Arial, sans-serif',
+        fontSize: '12px'
+      },
+      flowchart: { curve: 'basis', useMaxWidth: true },
+      sequence: { useMaxWidth: true }
+    });
+  </script>
+</body>
+</html>

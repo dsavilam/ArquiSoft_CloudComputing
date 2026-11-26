@@ -1,0 +1,54 @@
+flowchart TB
+    NGINX["Nginx API Gateway"]
+
+    subgraph API["CloudDeploy API [Container: FastAPI]"]
+        subgraph APILayer["Capa API (Presentación REST)"]
+            RP["routes_projects.py\nCRUD /api/projects"]
+            RD["routes_deployments.py\nCRUD /api/deployments"]
+            RC["routes_cloud_info.py\n/api/health, /api/cloud/status, /api/events"]
+        end
+
+        subgraph ServiceLayer["Capa de Servicios (Casos de Uso)"]
+            PS["ProjectService"]
+            DS["DeploymentService"]
+        end
+
+        subgraph DomainLayer["Capa de Dominio (SOLID / DIP)"]
+            MOD["models.py\nCloudProject, DeploymentArtifact, CloudEvent"]
+            PORTS["ports.py\nProjectRepositoryPort, DeploymentRepositoryPort,\nArtifactStoragePort, EventQueuePort"]
+        end
+
+        subgraph AdapterLayer["Capa de Adaptadores (Multi-Cloud Strategy)"]
+            FAC["provider_factory.py\nStrategy Selector"]
+            DDB_AD["aws_dynamodb_repo.py"]
+            S3_AD["aws_s3_storage.py"]
+            SQS_AD["aws_sqs_queue.py"]
+            GEN_AD["generic_local_adapter.py\nAdaptador Agnóstico Multi-Cloud"]
+        end
+    end
+
+    EMU["AWS Emulator Oficial\nDynamoDB / S3 / SQS"]
+    FS[("Almacenamiento Local\nModo Generic Multi-Cloud")]
+
+    NGINX --> RP
+    NGINX --> RD
+    NGINX --> RC
+    RP --> PS
+    RD --> DS
+    RC --> FAC
+    PS --> PORTS
+    DS --> PORTS
+    PS --> MOD
+    DS --> MOD
+    FAC --> DDB_AD
+    FAC --> S3_AD
+    FAC --> SQS_AD
+    FAC --> GEN_AD
+    DDB_AD -.->|"implementa"| PORTS
+    S3_AD -.->|"implementa"| PORTS
+    SQS_AD -.->|"implementa"| PORTS
+    GEN_AD -.->|"implementa"| PORTS
+    DDB_AD --> EMU
+    S3_AD --> EMU
+    SQS_AD --> EMU
+    GEN_AD --> FS

@@ -1,0 +1,70 @@
+{
+  "pipeline": {
+    "name": "CloudDeployHub-CI-CD-Pipeline",
+    "roleArn": "arn:aws:iam::123456789012:role/AWSCodePipelineServiceRole",
+    "artifactStore": {
+      "type": "S3",
+      "location": "clouddeploy-codepipeline-artifacts"
+    },
+    "stages": [
+      {
+        "name": "Source",
+        "actions": [
+          {
+            "name": "GitHubSource",
+            "actionTypeId": {
+              "category": "Source",
+              "owner": "AWS",
+              "provider": "CodeStarSourceConnection",
+              "version": "1"
+            },
+            "configuration": {
+              "FullRepositoryId": "dsavilam/ArquiSoft_CloudComputing",
+              "BranchName": "main"
+            },
+            "outputArtifacts": [{ "name": "SourceArtifact" }]
+          }
+        ]
+      },
+      {
+        "name": "BuildAndTest",
+        "actions": [
+          {
+            "name": "DockerBuildAndPytestWithAWSEmulator",
+            "actionTypeId": {
+              "category": "Build",
+              "owner": "AWS",
+              "provider": "CodeBuild",
+              "version": "1"
+            },
+            "inputArtifacts": [{ "name": "SourceArtifact" }],
+            "outputArtifacts": [{ "name": "BuildArtifact" }],
+            "configuration": {
+              "ProjectName": "CloudDeployHub-CodeBuild"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DeployToFargate",
+        "actions": [
+          {
+            "name": "DeployECSFargatePrivateSubnets",
+            "actionTypeId": {
+              "category": "Deploy",
+              "owner": "AWS",
+              "provider": "ECS",
+              "version": "1"
+            },
+            "inputArtifacts": [{ "name": "BuildArtifact" }],
+            "configuration": {
+              "ClusterName": "clouddeploy-prod-cluster",
+              "ServiceName": "clouddeploy-api-fargate-service",
+              "FileName": "imagedefinitions.json"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

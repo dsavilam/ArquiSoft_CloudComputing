@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudDeploy Hub — AWS Emulator &amp; Multi-Cloud Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">CD</div>
+      <div>
+        <h1>CloudDeploy Hub</h1>
+        <p class="subtitle">IaaS · PaaS · SaaS &amp; Multi-Cloud sobre <strong>AWS Emulator Oficial</strong></p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="provider-pill" class="pill pill-aws">Cargando proveedor...</span>
+      <span class="pill pill-vpc">VPC 10.0.0.0/16</span>
+      <a href="/docs" target="_blank" class="btn btn-outline">Swagger API /docs</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">CloudProjects (DynamoDB)</span>
+        <strong class="stat-value" id="stat-projects">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">DeploymentArtifacts (DynamoDB)</span>
+        <strong class="stat-value" id="stat-deployments">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Manifiestos en S3</span>
+        <strong class="stat-value" id="stat-s3">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Eventos Publicados (SQS)</span>
+        <strong class="stat-value" id="stat-sqs">0</strong>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="projects">1. CloudProjects (CRUD)</button>
+      <button class="tab" data-tab="deployments">2. DeploymentArtifacts (CRUD + S3/SQS)</button>
+      <button class="tab" data-tab="telemetry">3. Topología VPC &amp; AWS Emulator</button>
+    </nav>
+
+    <!-- TAB 1: CLOUD PROJECTS -->
+    <section id="tab-projects" class="tab-panel active">
+      <div class="split-layout">
+        <div class="card">
+          <h2 id="project-form-title">Nuevo CloudProject</h2>
+          <form id="project-form">
+            <input type="hidden" id="proj-id" />
+            <div class="field">
+              <label for="proj-name">Nombre del Proyecto</label>
+              <input id="proj-name" required placeholder="Ej: Plataforma Pagos Multi-Cloud" />
+            </div>
+            <div class="field">
+              <label for="proj-desc">Descripción</label>
+              <textarea id="proj-desc" rows="2" required placeholder="Arquitectura de microservicios en contenedores..."></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="proj-model">Modelo de Servicio</label>
+                <select id="proj-model">
+                  <option value="PaaS">PaaS</option>
+                  <option value="IaaS">IaaS</option>
+                  <option value="SaaS">SaaS</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="proj-cloud">Proveedor Principal</label>
+                <select id="proj-cloud">
+                  <option value="AWS">AWS</option>
+                  <option value="Azure">Azure</option>
+                  <option value="GCP">GCP</option>
+                  <option value="OCI">OCI</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="proj-strategy">Estrategia Multi-Cloud</label>
+                <select id="proj-strategy">
+                  <option value="Active-Active">Active-Active</option>
+                  <option value="Active-Passive-DR">Active-Passive-DR</option>
+                  <option value="Best-of-Breed">Best-of-Breed</option>
+                  <option value="Cloud-Bursting">Cloud-Bursting</option>
+                  <option value="Single-Cloud">Single-Cloud</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="proj-region">Región Objetivo</label>
+                <input id="proj-region" value="us-east-1" required />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="proj-vpc">Bloque CIDR VPC</label>
+                <input id="proj-vpc" value="10.0.0.0/16" required />
+              </div>
+              <div class="field">
+                <label for="proj-owner">Responsable</label>
+                <input id="proj-owner" value="Daniel Santiago Ávila" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" id="proj-submit-btn">Crear Proyecto</button>
+              <button type="button" class="btn btn-secondary hidden" id="proj-cancel-btn">Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Proyectos Registrados</h2>
+            <button class="btn btn-outline btn-sm" id="btn-seed-demo">Cargar datos demo</button>
+          </div>
+          <div id="projects-list" class="entity-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEPLOYMENT ARTIFACTS -->
+    <section id="tab-deployments" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <h2 id="dep-form-title">Nuevo Despliegue (S3 + SQS + Worker)</h2>
+          <form id="deployment-form">
+            <input type="hidden" id="dep-id" />
+            <div class="field">
+              <label for="dep-project">CloudProject Asociado</label>
+              <select id="dep-project" required></select>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="dep-version">Versión / Tag</label>
+                <input id="dep-version" value="1.0.0" required />
+              </div>
+              <div class="field">
+                <label for="dep-env">Entorno</label>
+                <select id="dep-env">
+                  <option value="prod">prod</option>
+                  <option value="staging">staging</option>
+                  <option value="qa">qa</option>
+                  <option value="dev">dev</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="dep-compute">Cómputo Destino</label>
+                <select id="dep-compute">
+                  <option value="AWS Fargate">AWS Fargate</option>
+                  <option value="Amazon EC2">Amazon EC2</option>
+                  <option value="AWS Lambda">AWS Lambda</option>
+                  <option value="Multi-Cloud Container">Multi-Cloud Container</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dep-pipeline">Motor CI/CD</label>
+                <select id="dep-pipeline">
+                  <option value="AWS CodePipeline">AWS CodePipeline</option>
+                  <option value="GitHub Actions">GitHub Actions</option>
+                  <option value="GitLab CI">GitLab CI</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="dep-replicas">Réplicas (Fargate Tasks)</label>
+                <input id="dep-replicas" type="number" min="1" max="20" value="2" />
+              </div>
+              <div class="field" id="dep-status-wrap" style="display:none;">
+                <label for="dep-status">Estado Manual</label>
+                <select id="dep-status">
+                  <option value="QUEUED">QUEUED</option>
+                  <option value="BUILDING">BUILDING</option>
+                  <option value="DEPLOYED">DEPLOYED</option>
+                  <option value="FAILED">FAILED</option>
+                  <option value="ROLLED_BACK">ROLLED_BACK</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="dep-notes">Notas del Release</label>
+              <input id="dep-notes" value="Despliegue automatizado con manifiesto en S3" />
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" id="dep-submit-btn">Lanzar Despliegue</button>
+              <button type="button" class="btn btn-secondary hidden" id="dep-cancel-btn">Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Historial de Despliegues</h2>
+            <button class="btn btn-outline btn-sm" id="btn-refresh-all">Actualizar estado</button>
+          </div>
+          <div id="deployments-list" class="entity-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TELEMETRY & VPC -->
+    <section id="tab-telemetry" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <h2>Topología VPC Simulada (Docker Compose)</h2>
+          <div id="vpc-view" class="vpc-box"></div>
+          <h3 style="margin-top:1.25rem;">Objetos en Amazon S3 (AWS Emulator)</h3>
+          <ul id="s3-list" class="mono-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Cola de Eventos Amazon SQS</h2>
+          <div id="sqs-stats" class="mono-box"></div>
+          <h3 style="margin-top:1rem;">Eventos Recientes Publicados</h3>
+          <div id="events-list" class="events-feed"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL MANIFIESTO S3 -->
+  <div id="manifest-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="card-header">
+        <h3>Manifiesto leído directamente desde Amazon S3</h3>
+        <button class="btn btn-outline btn-sm" id="modal-close">Cerrar</button>
+      </div>
+      <pre id="manifest-pre" class="code-block"></pre>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="footer">
+    Pontificia Universidad Javeriana · Arquitectura de Software · Daniel Santiago Ávila, Katherine Sofía Bravo &amp; Juan Sebastián Álvarez
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
