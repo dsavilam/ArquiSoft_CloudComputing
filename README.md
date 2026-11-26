@@ -10,11 +10,11 @@
 
 | Entregable | Ubicación | Descripción |
 | :--- | :--- | :--- |
-| **Reporte de Investigación (PDF)** | [`docs/Reporte_CloudComputing_MultiCloud.pdf`](docs/Reporte_CloudComputing_MultiCloud.pdf) | Documento formal completo: fundamentos Cloud, AWS/Azure/GCP/OCI, OpenStack, IaaS/PaaS/SaaS, Multi-Cloud, evolución AWS, IAM, Organizations, Regiones/AZ, VPC/Subnets, Fargate, CodePipeline, LocalStack vs. AWS Emulator, **5 Matrices de Análisis** (SOLID, Atributos de Calidad, Tácticas, Patrones y Mercado Laboral) y todos los diagramas C4/UML. |
-| **Presentación (PDF)** | [`docs/Presentacion_CloudComputing_MultiCloud.pdf`](docs/Presentacion_CloudComputing_MultiCloud.pdf) | 18 diapositivas 16:9 con infografías y diagramas vectoriales para exposición de 10–20 minutos. |
-| **Diagramas Editables** | [`docs/diagrams/`](docs/diagrams/) | 10 fuentes Mermaid (`.mmd`): Alto Nivel, C4 (Contexto, Contenedores, Componentes), C4 Dinámico, C4 Despliegue y Paquetes UML de los 4 componentes. |
-| **Guion de Sustentación / Video** | [`docs/guion_video.md`](docs/guion_video.md) | Estructura sugerida de 14–16 minutos dividida por bloques y pasos de demo en vivo. |
-| **Caso Práctico Dockerizado** | `docker-compose.yml`, `emulator/`, `backend/`, `worker/`, `frontend/` | Plataforma SaaS **CloudDeploy Hub** con **2 entidades CRUD** corriendo sobre el **AWS Emulator oficial** (`aws/aws-emulator`) y adaptador Multi-Cloud. |
+| **Informe de Investigación (PDF Final)** | [`docs/Informe_CloudComputing_G3final.pdf`](docs/Informe_CloudComputing_G3final.pdf) | Documento académico final en LaTeX (Grupo 3, 31 págs.): fundamentos Cloud, AWS/Azure/GCP/OCI, OpenStack, IaaS/PaaS/SaaS, Multi-Cloud, evolución AWS, IAM, Organizations, Regiones/AZ, VPC/Subnets, Fargate, CodePipeline, LocalStack vs. AWS Emulator, **5 Matrices de Análisis** y 10 vistas arquitectónicas (Alto Nivel, C4 y UML). |
+| **Presentación Final (PDF · 19 diapositivas)** | [`docs/Presentacion_CloudComputing_MultiCloud.pdf`](docs/Presentacion_CloudComputing_MultiCloud.pdf) | 19 diapositivas 16:9 exportadas desde PowerPoint con infografías, diagramas C4/UML y captura real de la Consola AWS CloudDeploy Hub. |
+| **Presentación Editable (PPTX · 19 diapositivas)** | [`docs/CloudComputing_MultiCloud_sustentacion.pptx`](docs/CloudComputing_MultiCloud_sustentacion.pptx) | Archivo PowerPoint fuente verificado con el rediseño visual de la demo y tag `v1.1.0`. |
+| **Diagramas Editables** | [`docs/diagrams/`](docs/diagrams/) | 10 fuentes Mermaid (`.mmd`) y SVG vectoriales: Alto Nivel, C4 (Contexto, Contenedores, Componentes), C4 Dinámico, C4 Despliegue y Paquetes UML de los 4 componentes. |
+| **Caso Práctico Dockerizado** | `docker-compose.yml`, `emulator/`, `backend/`, `worker/`, `frontend/` | Consola SaaS estilo **AWS Management Console** (**CloudDeploy Hub**) con **17 íconos oficiales AWS**, **2 entidades CRUD** corriendo sobre el **AWS Emulator oficial** (`aws/aws-emulator` con TLS `ca.pem` + SigV4) y adaptador Multi-Cloud. |
 | **Plantillas AWS Producción (Referencia IaC)** | [`infra/aws-reference/`](infra/aws-reference/) | Ejemplos declarativos de **VPC Multi-AZ (Terraform)**, **AWS Fargate Task Definition** y **AWS CodePipeline**. |
 
 ---
@@ -54,7 +54,7 @@ cd ArquiSoft_CloudComputing
 
 *(Opcional: para descargar exactamente la versión de entrega)*
 ```bash
-git checkout v1.0.0
+git checkout v1.1.0
 ```
 
 ### Paso 2: Levantar toda la pila con Docker Compose
@@ -139,9 +139,9 @@ ArquiSoft_CloudComputing/
 ├── frontend/                       # Nginx Gateway + Dashboard Web SaaS
 ├── infra/aws-reference/            # Terraform VPC Multi-AZ, Fargate TaskDef y CodePipeline JSON
 └── docs/
-    ├── diagrams/                   # 10 diagramas Mermaid (.mmd): Alto nivel, C4 y UML Paquetes
+    ├── diagrams/                   # 10 diagramas Mermaid (.mmd) + SVG: Alto nivel, C4 y UML Paquetes
     ├── sources/                    # Fuentes HTML/CSS y compilador build_pdfs.py
-    ├── guion_video.md              # Guion para grabación de video (14–16 min)
-    ├── Reporte_CloudComputing_MultiCloud.pdf
+    ├── Informe_CloudComputing_G3final.pdf
+    ├── CloudComputing_MultiCloud_sustentacion.pptx
     └── Presentacion_CloudComputing_MultiCloud.pdf
 ```
