@@ -253,6 +253,13 @@ function buildStepper(status) {
   `;
 }
 
+function computeIcon(target) {
+  if (target === 'AWS Fargate') return 'icons/aws/fargate.svg';
+  if (target === 'Amazon EC2') return 'icons/aws/ec2.svg';
+  if (target === 'AWS Lambda') return 'icons/aws/lambda.svg';
+  return 'icons/aws/aws-cloud.svg';
+}
+
 function renderDeployments() {
   const container = document.getElementById('deployments-list');
   if (!deploymentsCache.length) {
@@ -266,19 +273,22 @@ function renderDeployments() {
     return `
       <div class="entity-card ${provCls}">
         <div class="ec-top">
-          <span class="ec-title">${proj ? proj.name : d.project_id} — <code>v${d.version}</code></span>
+          <div class="title-with-ico">
+            <img src="${computeIcon(d.compute_target)}" alt="${d.compute_target}" class="ico-svc" />
+            <span class="ec-title">${proj ? proj.name : d.project_id} — <code>v${d.version}</code></span>
+          </div>
           <span class="aws-tag ${statusBadgeClass(d.status)}">${d.status}</span>
         </div>
         <p class="ec-desc">${d.notes}</p>
         ${buildStepper(d.status)}
         <div class="badges">
           <span class="aws-tag tag-model">env: ${d.environment}</span>
-          <span class="aws-tag tag-aws">⚡ ${d.compute_target}</span>
-          <span class="aws-tag tag-blue">🔄 ${d.pipeline_engine}</span>
-          <span class="aws-tag">🪣 ${d.s3_artifact_key}</span>
+          <span class="aws-tag tag-aws inline-flex"><img src="${computeIcon(d.compute_target)}" class="ico-tag" alt="" /> ${d.compute_target}</span>
+          <span class="aws-tag tag-blue inline-flex"><img src="icons/aws/codepipeline.svg" class="ico-tag" alt="" /> ${d.pipeline_engine}</span>
+          <span class="aws-tag inline-flex"><img src="icons/aws/s3.svg" class="ico-tag" alt="" /> ${d.s3_artifact_key}</span>
         </div>
         <div class="actions">
-          <button class="btn btn-aws-orange btn-sm" onclick="viewManifest('${d.id}', '${d.s3_artifact_key}')">📄 Ver Manifiesto S3</button>
+          <button class="btn btn-aws-orange btn-sm" onclick="viewManifest('${d.id}', '${d.s3_artifact_key}')"><img src="icons/aws/s3.svg" class="ico-tag" alt="" /> Ver Manifiesto S3</button>
           <button class="btn btn-outline btn-sm" onclick="editDeployment('${d.id}')">Editar / Rollback</button>
           <button class="btn btn-danger btn-sm" onclick="deleteDeployment('${d.id}')">Eliminar</button>
         </div>
